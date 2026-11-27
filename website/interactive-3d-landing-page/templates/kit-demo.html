@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ambient Kit — Worlds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f5eadc;--ink-2:rgba(245,234,220,.74);--ink-3:rgba(245,234,220,.46);--accent:#f1b47e;--em:#f3c6a6;--bg:#0b1029;
+  --serif:"Cormorant Garamond",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;--gutter:clamp(20px,6vw,96px);--ease:cubic-bezier(.22,.7,.12,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased}
+body.is-loading{overflow:hidden;height:100%}
+#scene{position:fixed;inset:0;display:block}
+.scrim{position:fixed;inset:0;pointer-events:none;background:radial-gradient(110% 80% at 0% 100%,rgba(9,11,30,.38),transparent 55%),linear-gradient(to top,rgba(9,11,30,.28),transparent 32%),linear-gradient(to bottom,rgba(9,11,30,.22),transparent 18%)}
+.track .spacer{height:140vh}.track .spacer:last-child{height:100vh}
+.chapter{position:fixed;z-index:5;pointer-events:none;opacity:0;--o:0}
+.chapter.is-active{pointer-events:auto}
+.chapter .inner{position:relative;will-change:transform}
+.chapter .inner::before{content:"";position:absolute;inset:-14% -18%;z-index:-1;background:radial-gradient(closest-side,rgba(8,10,28,.42),rgba(8,10,28,.18) 60%,transparent)}
+.c1{left:var(--gutter);bottom:clamp(76px,14vh,150px);max-width:min(780px,86vw)}
+.c2{right:var(--gutter);top:50%;transform:translateY(-50%);text-align:right;max-width:min(580px,80vw)}
+.c3{left:var(--gutter);top:clamp(96px,17vh,190px);max-width:min(580px,80vw)}
+.c4{left:50%;bottom:clamp(64px,10vh,120px);transform:translateX(-50%);text-align:center;width:min(660px,calc(100vw - 40px))}
+.eyebrow{font:500 10.5px/1 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:14px;margin:0 0 24px;transform:translateY(calc((1 - var(--o))*8px))}
+.eyebrow::before{content:"";width:34px;height:1px;background:currentColor;opacity:.55}
+.c2 .eyebrow{flex-direction:row-reverse}
+h1,h2{font-family:var(--serif);font-weight:300;margin:0;letter-spacing:-.015em;line-height:.95;text-shadow:0 2px 40px rgba(12,10,30,.35);transform:translateY(calc((1 - var(--o))*18px))}
+h1{font-size:clamp(54px,8.4vw,140px)} h2{font-size:clamp(40px,5.2vw,86px)}
+h1 em,h2 em{font-style:italic;color:var(--em);font-weight:300}
+.body{font:300 15px/1.85 var(--sans);color:var(--ink-2);max-width:36ch;margin:28px 0 0;transform:translateY(calc((1 - var(--o))*30px))}
+.c2 .body{margin-left:auto}.c4 .body{margin-inline:auto}
+form{display:flex;gap:20px;align-items:flex-end;justify-content:center;flex-wrap:wrap;margin-top:30px}
+form.is-hidden{opacity:0;pointer-events:none}
+input{appearance:none;background:transparent;border:0;border-bottom:1px solid rgba(245,234,220,.3);color:var(--ink);font:italic 300 26px/1.2 var(--serif);padding:8px 2px 10px;width:min(340px,80vw);outline:none;text-align:center;border-radius:0}
+input:focus{border-color:var(--accent)}
+.btn{font:500 10.5px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--ink);background:rgba(241,180,126,.06);border:1px solid rgba(241,180,126,.42);border-radius:999px;padding:17px 26px 16px;cursor:pointer}
+.status{min-height:1.5em;margin:18px 0 0;font:italic 300 20px/1.4 var(--serif);color:var(--em)}
+.caption{position:fixed;left:50%;top:clamp(90px,16vh,170px);transform:translateX(-50%);z-index:6;text-align:center;pointer-events:none;opacity:0;width:min(760px,calc(100vw - 40px));font:italic 300 clamp(28px,3.6vw,50px)/1.15 var(--serif)}
+.hud{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:26px var(--gutter)}
+.brand{font:italic 400 19px/1 var(--serif)}
+.worlds{display:flex;gap:18px}
+.worlds a{font:500 10px/1 var(--sans);letter-spacing:.26em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;padding:6px 0;border-bottom:1px solid transparent}
+.worlds a.on{color:var(--ink);border-color:var(--accent)}
+.clock{position:fixed;left:var(--gutter);bottom:28px;z-index:10;font:500 9.5px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--ink-3)}
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:opacity 1.6s var(--ease),visibility 0s 1.6s;font:500 9.5px/1 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--ink-3)}
+#loader.is-done{opacity:0;visibility:hidden}
+@media (max-width:760px){.c1,.c2,.c3{left:22px;right:22px;top:auto;bottom:96px;transform:none;text-align:left;max-width:none}.c2 .eyebrow{flex-direction:row}.c2 .body{margin-left:0}h1{font-size:clamp(46px,13vw,76px)}h2{font-size:clamp(36px,10.5vw,56px)}.worlds{gap:10px}.brand{display:none}}
+</style>
+</head>
+<body class="is-loading">
+<canvas id="scene"></canvas>
+<div class="scrim"></div>
+<div id="loader">Building the world</div>
+<header class="hud"><span class="brand"></span><nav class="worlds"><a href="?world=orbit">Orbit</a><a href="?world=reef">Reef</a><a href="?world=pines">Pines</a></nav></header>
+<div class="clock"></div>
+<main>
+  <section class="chapter c1"><div class="inner"><p class="eyebrow"></p><h1></h1><p class="body"></p></div></section>
+  <section class="chapter c2"><div class="inner"><p class="eyebrow"></p><h2></h2><p class="body"></p></div></section>
+  <section class="chapter c3"><div class="inner"><p class="eyebrow"></p><h2></h2><p class="body"></p></div></section>
+  <section class="chapter c4"><div class="inner"><p class="eyebrow"></p><h2></h2><p class="body"></p>
+    <form autocomplete="off"><input maxlength="60"><button class="btn" type="submit"></button></form><p class="status"></p></div></section>
+</main>
+<div class="caption"></div>
+<div class="track"><div class="spacer"></div><div class="spacer"></div><div class="spacer"></div><div class="spacer"></div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import * as K from './ambient-kit.js';
+const { V3, col, TAU, makeRng } = K;
+
+/* ============================================================================
+   WORLD DEFINITIONS — each is: copy + sky layers + 4 keyframes + camera + build()
+   ============================================================================ */
+const WARM = ['#ffb56b', '#ff9d5c', '#ffc58a', '#ff8f6b', '#ffd3a1', '#ffa77a'].map(col);
+
+const WORLDS = {
+/* --------------------------------------------------------------------------- SPACE */
+orbit: {
+  title: 'The Quiet Orbit', seed: 7, ambience: 'space',
+  copy: [
+    ['I — Arrival', 'The Quiet <em>Orbit</em>', 'A ring of small gardens turns around a sleeping giant. Nobody steers them. Nobody needs to.'],
+    ['II — The Gardens', 'Moss <em>in the dark,</em> and patience', 'Cables of light hold the stones together, humming a note too low to hear.'],
+    ['III — The Messengers', 'A thousand small <em>satellites</em>', 'Folded from paper and starlight, they circle with messages no one came back to read.'],
+    ['IV — A Message', 'Send something <em>outward</em>', 'Write a few words. The dark is patient; it will carry them.'],
+  ], placeholder: 'I hope…', button: 'Launch your message',
+  sky: { sun: true, stars: true, nebula: true, galaxy: true, shoot: true, fullsphere: true },
+  keys: [
+    { name: 'Dayside', skyTop: col('#141a3c'), skyMid: col('#2a2550'), skyHorizon: col('#4a3358'), fogColor: col('#2a2550'), fogDensity: .0016,
+      sunColor: col('#ffd2a0'), sunDir: V3(-.5, .25, -.83), sunAmt: 1, glowAmt: 1, moonAmt: 0, stars: .55, nebulaA: col('#7a4a8c'), nebulaB: col('#e39a7a'), nebulaAmt: .45, galaxyAmt: .4,
+      hemiSky: col('#f2c9a8'), hemiGround: col('#2c2450'), hemiInt: 1.0, keyColor: col('#ffcf9e'), keyInt: 2.4, swarm: .9, population: .35, particles: .4, silhouettes: 1, glow: .6, exposure: .95, bloom: .55 },
+    { name: 'Terminator', skyTop: col('#0d1130'), skyMid: col('#221c45'), skyHorizon: col('#5a2f50'), fogColor: col('#1f1a40'), fogDensity: .0016,
+      sunColor: col('#ff9c7c'), sunDir: V3(-.8, .02, -.6), sunAmt: .7, glowAmt: .8, moonAmt: 0, stars: .8, nebulaA: col('#6a3f86'), nebulaB: col('#e0887a'), nebulaAmt: .6, galaxyAmt: .6,
+      hemiSky: col('#c98aa0'), hemiGround: col('#1a1838'), hemiInt: .8, keyColor: col('#ff9c7c'), keyInt: 1.2, swarm: 1.15, population: .7, particles: .7, silhouettes: .7, glow: 1, exposure: 1, bloom: .75 },
+    { name: 'Nightside', skyTop: col('#05071a'), skyMid: col('#0c0f2c'), skyHorizon: col('#1a1640'), fogColor: col('#0e1230'), fogDensity: .0016,
+      sunColor: col('#ff9c7c'), sunDir: V3(.3, -.6, .75), sunAmt: 0, glowAmt: 0, moonAmt: 0, stars: 1, nebulaA: col('#5a3a8a'), nebulaB: col('#4a7aa0'), nebulaAmt: .8, galaxyAmt: 1,
+      hemiSky: col('#3a4a80'), hemiGround: col('#0a0b1c'), hemiInt: .65, keyColor: col('#8fa6e0'), keyInt: .5, swarm: 1.25, population: 1, particles: 1, silhouettes: .4, glow: 1.2, exposure: 1, bloom: .7 },
+    { name: 'Sunrise over the limb', skyTop: col('#10163e'), skyMid: col('#33285a'), skyHorizon: col('#e0957c'), fogColor: col('#2c2550'), fogDensity: .0016,
+      sunColor: col('#ffb48c'), sunDir: V3(-.3, .02, -.95), sunAmt: .9, glowAmt: 1, moonAmt: 0, stars: .5, nebulaA: col('#7a4a8c'), nebulaB: col('#f0a080'), nebulaAmt: .4, galaxyAmt: .5,
+      hemiSky: col('#d6a0a8'), hemiGround: col('#22204a'), hemiInt: .85, keyColor: col('#ffb48c'), keyInt: 1.6, swarm: 1.1, population: .85, particles: .6, silhouettes: .8, glow: .9, exposure: .98, bloom: .7 },
+  ],
+  camera: { pos: [[45, 12, 55], [30, 6, 35], [-18, 5, 20], [-14, -1, 8], [10, -8, 26], [16, 4, 22], [10, 7, 19]],
+            tgt: [[-7, -4, 0], [-3, 0, -2], [-6, 1, -4], [4, 3, -6], [0, 18, -10], [2, 4, 0], [0, 1.5, 0]],
+            introPos: [95, 45, 140], introTgt: [0, 5, 0] },
+  shooting: { azimuth: [-2.4, -1.3], elevation: [.4, .85] },
+  keepsake: { body: 'orb', color: '#ffd6a8', halo: '#ffb070', drift: [.02, -.03] },
+  build(ctx) {
+    const { scene, U, Q, sky, glows } = ctx, r = makeRng(31);
+    const group = new THREE.Group(); scene.add(group);
+    const tm = K.terrainMaterial(), props = new K.Props(U), occ = K.createOccupancy();
+    const MOSS = { top: [col('#5f8a7a'), col('#7a9a78'), col('#4f7a7e')], edge: col('#6f8a70'), lip: col('#7a6670'), rockA: col('#6e6078'), rockB: col('#4e4662'), rockC: col('#332e48') };
+    const ROCK = { top: [col('#7a6a7e'), col('#8a7480'), col('#6a5e78')], rockA: col('#5e5470'), rockB: col('#463f5c'), rockC: col('#2e2a42') };
+    const main = K.placeLandmass(group, K.ringStack(6, 11, K.PROFILES.floatingIsland, MOSS, { segments: 18 }), tm, [0, 0, 0]);
+    const rocks = [[14, 3, -6, 2.6], [-13, 5, -9, 3.2], [8, -6, 12, 2], [-9, -4, 14, 2.4], [20, 8, 8, 1.6], [-24, 1, 4, 2.2], [4, 10, -22, 3], [-6, -9, -16, 1.8], [26, -4, -14, 2.8]]
+      .map(([x, y, z, R], i) => K.placeLandmass(group, K.ringStack(R, 30 + i, K.PROFILES.asteroid, ROCK, { segments: 10 }), tm, [x, y, z]));
+    for (let i = 0; i < 16; i++) {
+      const a = r() * TAU, d = r.range(80, 260);
+      K.placeLandmass(scene, K.ringStack(r.range(3, 12), 60 + i, K.PROFILES.asteroid, ROCK, { segments: 9 }), tm, [Math.cos(a) * d, r.range(-40, 50), Math.sin(a) * d - 30]);
+    }
+    // observatory
+    const OB = [-2.2, main.top(-2.2, -1.8), -1.8], ob = new THREE.Group(); ob.position.set(...OB); group.add(ob); occ.add(OB[0], OB[2], 2);
+    K.prim.add(new THREE.CylinderGeometry(1.2, 1.35, .9, 12), K.prim.mat('#d9ccc0'), ob, 0, .4, 0);
+    K.prim.add(new THREE.SphereGeometry(1.15, 14, 8, 0, TAU, 0, Math.PI / 2), K.prim.mat('#eadfd2'), ob, 0, .85, 0);
+    K.prim.add(new THREE.BoxGeometry(.32, 1.0, 2.4), glows.material('#ffc48a', 'warm'), ob, 0, 1.3, 0, 0, .5, 0);
+    K.prim.add(new THREE.CylinderGeometry(.16, .22, 1.6, 8), K.prim.mat('#3c3446'), ob, .35, 1.9, .2, .5, .5, -.6);
+    K.prim.add(new THREE.BoxGeometry(.22, .3, .05), glows.material('#ffc48a', 'warm'), ob, 0, .4, 1.27);
+    // release pad
+    const REL = V3(1.8, main.top(1.8, 3), 3); occ.add(REL.x, REL.z, 1.4);
+    K.prim.add(new THREE.CylinderGeometry(.55, .68, .14, 9), K.prim.mat('#8a7d8a'), group, REL.x, REL.y + .03, REL.z);
+    // vegetation & crystals
+    const pal = { trunk: col('#5d4552'), foliage: [col('#4e7a6e'), col('#5f8a6e'), col('#3f6a6a')], accent: [col('#d99a8c')], accentChance: .1, crystal: [col('#8fd0d8'), col('#b4a0e8'), col('#f0b8a0')] };
+    for (let t = 0, n = 0; t < 200 && n < 9; t++) { const [x, z] = main.randomPoint(r); if (!occ.free(x, z, .7)) continue; occ.add(x, z, .6); K.plant(props, n < 3 ? 'palm' : 'crooked', x, main.top(x, z), z, r.range(1.1, 1.8), r, pal); n++; }
+    rocks.forEach(a => { for (let k = 0; k < 2; k++) { const [x, z] = a.randomPoint(r, .5); K.plant(props, 'crystal', x, a.top(x, z), z, a.R * .8, r, pal); } });
+    props.build(group);
+    // glowing tethers
+    [0, 1, 3, 2].forEach(i => { const a = rocks[i]; const ang = Math.atan2(a.pos[2], a.pos[0]); group.add(K.tether(U, main.edge(ang, .9), V3(a.pos[0], a.top(a.pos[0], a.pos[2]), a.pos[2]), { color: '#8fc6d8' })); });
+    // planet
+    const planet = K.createPlanet(sky, U, Q, { radius: 150, position: [60, -170, -330], colors: ['#c49a8a', '#7a5a8e', '#e8b894'], rim: '#f4a88c' }); scene.add(planet.mesh);
+    // swarm: orbiting paper satellites
+    const swarm = K.createSwarm(U, { count: Math.round(700 * Q.density), motion: 'orbit', body: 'orb', center: [0, 0, 0], haloSize: 10, haloStrength: .5,
+      spawn: (i, r) => { const a = r() * TAU, d = r.range(9, 70); return { x: Math.cos(a) * d, y: r.range(-14, 18), z: Math.sin(a) * d, speed: r.range(.6, 1.6), scale: r.range(.6, 1.3) * (d > 40 ? 1.8 : 1), color: (r() < .15 ? col('#bfe2ff') : r.pick(WARM)).clone().multiplyScalar(r.range(.85, 1.1)) }; } });
+    scene.add(swarm.group);
+    const dust = K.createParticles(U, { kind: 'dust', count: Math.round(500 * Q.density), color: '#d8c8f0', size: 2.5, spawn: (i, r) => [r.range(-50, 50), r.range(-20, 25), r.range(-50, 50)] });
+    scene.add(dust.points);
+    const whales = K.createFlock(U, { kind: 'manta', count: 4, center: [0, 22, -70], radius: 140, speed: .012, scale: 7, spread: [25, 8, 25], color: '#1a1638', wave: 2 });
+    scene.add(whales.mesh);
+    return { group, swarms: [swarm], particles: [dust], flocks: [whales], release: () => group.localToWorld(REL.clone()),
+      update(dt, env, t) { group.position.y = Math.sin(t * .22) * .3; group.rotation.y = t * .004; } };
+  },
+},
+
+/* --------------------------------------------------------------------------- UNDERWATER */
+reef: {
+  title: 'The Lantern Reef', seed: 9, ambience: 'underwater',
+  copy: [
+    ['I — Descent', 'The Lantern <em>Reef</em>', 'Forty fathoms down, the sunlight arrives in pieces. The coral keeps every one.'],
+    ['II — The Gardens', 'Built slowly <em>by the living</em>', 'Kelp leans into a current no one sees. An old stone arch remembers being a door.'],
+    ['III — The Lights', 'Where the sea <em>keeps its stars</em>', 'In the deep blue hours the jellies rise like slow thoughts, each one lit from the inside.'],
+    ['IV — A Pearl', 'Let something <em>rise</em>', 'Whisper a few words into a pearl of light, and let the water carry it up.'],
+  ], placeholder: 'I wish…', button: 'Release your pearl',
+  sky: { snell: true, haze: true },
+  keys: [
+    { name: 'Sunlit shallows', skyTop: col('#3d9aa6'), skyMid: col('#1c6a7c'), skyHorizon: col('#0f4a5e'), fogColor: col('#12495c'), fogDensity: .011,
+      sunColor: col('#d8f4ee'), sunDir: V3(.2, 1, .1), sunAmt: 0, glowAmt: 1, rays: 1, caustics: 1,
+      hemiSky: col('#9fd6d0'), hemiGround: col('#173048'), hemiInt: 1.2, keyColor: col('#cfeee6'), keyInt: 1.6, swarm: .7, population: .3, particles: .5, silhouettes: 1, glow: .5, exposure: .95, bloom: .5 },
+    { name: 'Twilight zone', skyTop: col('#245f7a'), skyMid: col('#123f5c'), skyHorizon: col('#0b2c45'), fogColor: col('#0d3048'), fogDensity: .013,
+      sunColor: col('#9fcfe0'), sunDir: V3(.2, 1, .1), sunAmt: 0, glowAmt: .7, rays: .6, caustics: .5,
+      hemiSky: col('#5e8fb0'), hemiGround: col('#0f1e36'), hemiInt: .9, keyColor: col('#8fb8d8'), keyInt: 1.0, swarm: 1.1, population: .65, particles: .8, silhouettes: .7, glow: 1, exposure: 1, bloom: .65 },
+    { name: 'Midnight zone', skyTop: col('#0b1d38'), skyMid: col('#081530'), skyHorizon: col('#060f24'), fogColor: col('#071328'), fogDensity: .014,
+      sunColor: col('#4d6fa0'), sunDir: V3(.2, 1, .1), sunAmt: 0, glowAmt: .15, rays: .1, caustics: 0,
+      hemiSky: col('#26406a'), hemiGround: col('#050a18'), hemiInt: .55, keyColor: col('#5a78b0'), keyInt: .35, swarm: 1.35, population: 1, particles: 1, silhouettes: .3, glow: 1.3, exposure: 1, bloom: .75 },
+    { name: 'First light', skyTop: col('#2a6f88'), skyMid: col('#174e68'), skyHorizon: col('#0e3550'), fogColor: col('#113a52'), fogDensity: .012,
+      sunColor: col('#f2d6b8'), sunDir: V3(.2, 1, .1), sunAmt: 0, glowAmt: .85, rays: .9, caustics: .7,
+      hemiSky: col('#c4b0b0'), hemiGround: col('#14243c'), hemiInt: .95, keyColor: col('#f0c8a8'), keyInt: 1.2, swarm: 1, population: .85, particles: .7, silhouettes: .8, glow: .9, exposure: .97, bloom: .65 },
+  ],
+  camera: { pos: [[30, 7, 40], [20, 4, 26], [-12, 1.5, 14], [-10, -1, 4], [6, -3, 18], [12, 2, 16], [8, 3, 14]],
+            tgt: [[-5, -3, 0], [-2, -1, -2], [-4, -1, -3], [4, 1, -6], [0, 20, -8], [1, 1, 0], [0, -1.5, 0]],
+            introPos: [40, 40, 70], introTgt: [0, -2, 0] },
+  keyDir: () => V3(.25, 1, .15),
+  keepsake: { body: 'orb', color: '#cfefff', halo: '#8fd8ff', drift: [.004, -.003] },
+  build(ctx) {
+    const { scene, U, Q, glows } = ctx, r = makeRng(53);
+    const group = new THREE.Group(); scene.add(group);
+    const caustics = { value: 1 }, causticCol = { value: col('#bfeff0') };
+    const tm = K.addLightPattern(K.terrainMaterial(), U, Q, { type: 'caustics', scale: .55, amount: caustics, color: causticCol });
+    const SAND = col('#a8936f'), SAND2 = col('#857462'), ROCKY = col('#5e5a6e');
+    const bedH = (x, z) => -6 + Math.sin(x * .08) * .6 + Math.sin(z * .11 + 1) * .5 + Math.sin((x + z) * .21) * .25 + Math.max(0, Math.hypot(x, z) - 110) * .12;
+    const bed = K.createHeightfield({ size: 600, seg: Q.mobile ? 80 : 140, height: (x, z) => bedH(x, z) + 6, center: [0, -6, 0], material: tm,
+      color: (x, y, z, ny, c) => { c.copy(SAND).lerp(SAND2, .5 + .5 * Math.sin(x * .3) * Math.cos(z * .27)); if (ny < .9) c.lerp(ROCKY, .7); } });
+    scene.add(bed.mesh);
+    const top = (x, z) => bedH(x, z);
+    const CORAL = { top: [col('#d98a7a'), col('#e3a27a'), col('#b87a8c')], side: col('#8a6a78'), base: col('#5e5068') };
+    const mounds = [[0, 0, 5.5], [-15, -8, 4], [13, -10, 4.5], [-7, 13, 3.2], [16, 8, 3], [3, -24, 3.6], [-26, -18, 2.6], [24, -26, 3.4]]
+      .map(([x, z, R], i) => K.placeLandmass(group, K.ringStack(R, 70 + i, K.PROFILES.mound, CORAL, { segments: 14 }), tm, [x, top(x, z) - .4, z]));
+    const props = new K.Props(U);
+    ['tube', 'brain', 'stone'].forEach(k => K.addLightPattern(props.materials[k], U, Q, { type: 'caustics', scale: .55, amount: caustics, color: causticCol }));
+    const pal = { foliage: [col('#7f9a5a'), col('#9aa85e'), col('#6e8a62')], coral: [col('#e08a7a'), col('#f0b080'), col('#b97aa0'), col('#7ab0a8'), col('#e8c79a')], stone: col('#7a7486') };
+    const occ = K.createOccupancy(); const REL = V3(1.2, mounds[0].top(1.2, 2), 2); occ.add(REL.x, REL.z, 1.4);
+    mounds.forEach(m => { for (let k = 0; k < Math.round(m.R * 1.6); k++) { const [x, z] = m.randomPoint(r, .8); if (!occ.free(x, z, .4)) continue; occ.add(x, z, .5); K.plant(props, r() < .55 ? 'tube' : 'brain', x, m.top(x, z), z, r.range(.5, 1.1), r, pal); } });
+    for (let k = 0; k < (Q.mobile ? 50 : 130); k++) { const a = r() * TAU, d = r.range(6, 60), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!occ.free(x, z, .3)) continue; K.plant(props, 'kelp', x, top(x, z), z, r.range(.8, 1.6), r, pal); }
+    for (let k = 0; k < 40; k++) { const a = r() * TAU, d = r.range(5, 70), x = Math.cos(a) * d, z = Math.sin(a) * d; K.plant(props, 'boulder', x, top(x, z), z, r.range(.3, 1.2), r, pal); }
+    props.build(group);
+    K.prim.add(new THREE.CylinderGeometry(.55, .68, .14, 9), K.prim.mat('#8a8494'), group, REL.x, REL.y + .03, REL.z);
+    // sunken arch with a lamp inside
+    const arch = new THREE.Group(); arch.position.set(-3, top(-3, -8), -8); arch.rotation.set(.05, .7, .04); group.add(arch);
+    const st = K.prim.mat('#7d7a8a');
+    K.prim.add(new THREE.BoxGeometry(.8, 4, .8), st, arch, -1.6, 2, 0); K.prim.add(new THREE.BoxGeometry(.8, 3.4, .8), st, arch, 1.6, 1.7, 0, 0, 0, -.08);
+    K.prim.add(new THREE.BoxGeometry(4.4, .7, 1), st, arch, -.1, 4.1, 0, 0, 0, -.06);
+    K.prim.add(new THREE.OctahedronGeometry(.28, 0), glows.material('#ffc890', 'lamp'), arch, 0, 2.9, 0);
+    // jellyfish swarm
+    const JEL = ['#9fe0e0', '#b9a6e8', '#ffc4a0', '#8fd0f0', '#e8b0d8'].map(col);
+    const swarm = K.createSwarm(U, { count: Math.round(420 * Q.density), motion: 'pulse', body: 'jelly', range: 50, haloSize: 9, haloStrength: .3, fadeNear: [3, 9],
+      spawn: (i, r) => { const a = r() * TAU, d = Math.sqrt(r()) * 48, x = Math.cos(a) * d, z = Math.sin(a) * d - 4; return { x, y: top(x, z) + r.range(-1, 2), z, speed: r.range(.25, .6), scale: r.range(.8, 2.2), color: r.pick(JEL).clone().multiplyScalar(r.range(.8, 1.1)) }; } });
+    scene.add(swarm.group);
+    const snow = K.createParticles(U, { kind: 'marine', count: Math.round(900 * Q.density), color: '#cfe8ee', size: 2.2, range: 35, spawn: (i, r) => [r.range(-45, 45), r.range(10, 28), r.range(-45, 45)] });
+    const vents = [[4, -3], [-10, 2], [8, 9]];
+    const bubbles = K.createParticles(U, { kind: 'bubble', count: Math.round(160 * Q.density), color: '#bfe6f0', size: 6, range: 30, spawn: (i, r) => { const v = vents[i % 3]; return [v[0] + r.jitter(.6), top(v[0], v[1]), v[1] + r.jitter(.6)]; } });
+    scene.add(snow.points, bubbles.points);
+    const fish = K.createFlock(U, { kind: 'fish', count: Q.mobile ? 24 : 46, center: [0, 3, -4], radius: 22, speed: .09, spread: [4, 2, 6], scale: .55, color: '#123447', wave: 5 });
+    const manta = K.createFlock(U, { kind: 'manta', count: 2, center: [0, 16, -10], radius: 50, speed: .025, scale: 4, spread: [6, 2, 6], color: '#0d2436', wave: 2 });
+    scene.add(fish.mesh, manta.mesh);
+    return { group, swarms: [swarm], particles: [snow, bubbles], flocks: [fish, manta], release: () => group.localToWorld(REL.clone()),
+      update(dt, env) { caustics.value = env.caustics * 0.22; causticCol.value.copy(env.sunColor); } };
+  },
+},
+
+/* --------------------------------------------------------------------------- WINTER */
+pines: {
+  title: 'Hollow Pines', seed: 5, ambience: 'winter',
+  copy: [
+    ['I — Arrival', 'Hollow <em>Pines</em>', 'Snow islands hang above a frozen lake. Every lit window is a promise someone inside is keeping.'],
+    ['II — The Hollows', 'Quiet <em>as a held</em> breath', 'Bridges creak under nothing heavier than snow. Chimney smoke writes the same word, over and over.'],
+    ['III — The Lights', 'The sky <em>lets its colours</em> down', 'On the longest night the aurora comes close to look, and the small lights rise to meet it.'],
+    ['IV — A Light', 'Hang a light <em>for someone</em>', 'Write their name, or what you would tell them. The cold keeps secrets well.'],
+  ], placeholder: 'For…', button: 'Release your light',
+  sky: { sun: true, clouds: true, stars: true, moon: true, aurora: true, shoot: true, haze: true },
+  keys: [
+    { name: 'Winter afternoon', skyTop: col('#5f86a8'), skyMid: col('#c9b3b8'), skyHorizon: col('#e6c7b6'), fogColor: col('#b3afc0'), fogDensity: .0045,
+      sunColor: col('#ffe0c0'), sunDir: V3(-.55, .12, -.83), sunAmt: .9, glowAmt: .8, moonAmt: 0, stars: 0, aurora: 0, cloudAmt: .6, cloudLit: col('#fff0e6'), cloudDark: col('#9aa3b8'),
+      hemiSky: col('#e6ecf4'), hemiGround: col('#6a6a86'), hemiInt: 1.1, keyColor: col('#ffe6cc'), keyInt: 2.0, surface: col('#4a6078'),
+      swarm: .7, flakes: .9, population: .25, particles: .8, silhouettes: 1, glow: .55, exposure: .84, bloom: .45 },
+    { name: 'Blue hour', skyTop: col('#2a3c6a'), skyMid: col('#5a6a94'), skyHorizon: col('#c99aa0'), fogColor: col('#7a7f9e'), fogDensity: .005,
+      sunColor: col('#ffb49a'), sunDir: V3(-.6, -.01, -.8), sunAmt: .5, glowAmt: .7, moonAmt: .2, stars: .3, aurora: .1, cloudAmt: .5, cloudLit: col('#e8b4b0'), cloudDark: col('#3e4a70'),
+      hemiSky: col('#9fb0d0'), hemiGround: col('#2a2e50'), hemiInt: .9, keyColor: col('#c8b8e0'), keyInt: .9, surface: col('#2a3a5a'),
+      swarm: 1.1, flakes: .7, population: .6, particles: .9, silhouettes: .5, glow: 1.1, exposure: .97, bloom: .7 },
+    { name: 'Aurora night', skyTop: col('#050a1e'), skyMid: col('#0d1838'), skyHorizon: col('#1e2c55'), fogColor: col('#141e40'), fogDensity: .0045,
+      sunColor: col('#ff9a72'), sunDir: V3(-.5, -.4, -.75), sunAmt: 0, glowAmt: 0, moonAmt: 1, stars: 1, aurora: 1, cloudAmt: .25, cloudLit: col('#3e4c7c'), cloudDark: col('#121834'),
+      hemiSky: col('#4a5f90'), hemiGround: col('#0a0d22'), hemiInt: .7, keyColor: col('#a8c0f0'), keyInt: .7, surface: col('#0e1a36'),
+      swarm: 1.25, flakes: .45, population: 1, particles: 1, silhouettes: 0, glow: 1.3, exposure: 1, bloom: .7 },
+    { name: 'Pale dawn', skyTop: col('#1c2a58'), skyMid: col('#4a5a8a'), skyHorizon: col('#e8b8a0'), fogColor: col('#6a6a90'), fogDensity: .0048,
+      sunColor: col('#ffc8a8'), sunDir: V3(-.9, -.03, -.4), sunAmt: 0, glowAmt: .8, moonAmt: .3, stars: .35, aurora: .25, cloudAmt: .45, cloudLit: col('#f0c0b0'), cloudDark: col('#3a4070'),
+      hemiSky: col('#b0a8c8'), hemiGround: col('#20244a'), hemiInt: .85, keyColor: col('#f0c0b0'), keyInt: .8, surface: col('#2a3560'),
+      swarm: 1.1, flakes: .6, population: .85, particles: .8, silhouettes: .3, glow: 1, exposure: .97, bloom: .65 },
+  ],
+  camera: { pos: [[58, 14, 66], [36, 8, 44], [-21, 6, 27], [-16, 1.5, 12], [9, -6, 30], [16, 6, 24], [10, 8.5, 21]],
+            tgt: [[-9, -6, 2], [-5, -1, -2], [-9, 1.5, -4], [2, 5, -4], [0, 22, -8], [2, 6, 0], [0, 1.5, 0]],
+            introPos: [112, 40, 152], introTgt: [0, 6, 0] },
+  shooting: { azimuth: [-2.6, -1.2], elevation: [.55, .95] },
+  keepsake: { body: 'lantern', color: '#ffb36b', halo: '#ff9f5a' },
+  build(ctx) {
+    const { scene, U, Q, sky, glows } = ctx, r = makeRng(17);
+    const group = new THREE.Group(); scene.add(group);
+    const tm = K.terrainMaterial();
+    const SNOW = { top: [col('#e8eef5'), col('#d5e0ec'), col('#c3d2e2')], edge: col('#b8c6d6'), lip: col('#8d8a9a'), rockA: col('#6f6a80'), rockB: col('#504c66'), rockC: col('#353248') };
+    const L = [[0, 0, 0, 7], [-17, 3.5, -7, 4.2], [14, -2, -10, 4.6], [-8, -5, 15, 3.6], [18, 4, 9, 3], [3, 9, -26, 3.4]]
+      .map(([x, y, z, R], i) => K.placeLandmass(group, K.ringStack(R, 200 + i, K.PROFILES.floatingIsland, SNOW, { segments: i ? 14 : 18 }), tm, [x, y, z]));
+    for (let i = 0; i < 14; i++) { const a = r() * TAU, d = r.range(80, 300); if (d < 200 && a > .3 && a < 1.45) continue; K.placeLandmass(scene, K.ringStack(r.range(4, 14), 300 + i, K.PROFILES.floatingIsland, SNOW, { segments: 11 }), tm, [Math.cos(a) * d, r.range(-16, 26), Math.sin(a) * d - 20]); }
+    const props = new K.Props(U), occ = K.createOccupancy();
+    const bulbPos = [];
+    [[0, 1], [0, 2], [0, 3], [2, 4]].forEach(([i, j]) => {
+      const A = L[i], B = L[j], ang = Math.atan2(B.pos[2] - A.pos[2], B.pos[0] - A.pos[0]);
+      const pa = A.edge(ang, .88).add(V3(0, .05, 0)), pb = B.edge(ang + Math.PI, .88).add(V3(0, .05, 0));
+      occ.add(pa.x, pa.z, 1.3); occ.add(pb.x, pb.z, 1.3);
+      bulbPos.push(...K.ropeBridge(props, group, pa, pb, r).bulbs);
+    });
+    K.bulbs(group, bulbPos, glows.material('#ffbf7a', 'warm'));
+    // cabins with warm windows and chimney smoke
+    const smokeAt = [];
+    [[L[0], -2.4, -2], [L[2], 14.6, -9.1]].forEach(([isl, x, z], i) => {
+      const g = new THREE.Group(); g.position.set(x, isl.top(x, z) - .05, z); g.rotation.y = i ? -.6 : .4; group.add(g); occ.add(x, z, 1.6);
+      K.prim.add(new THREE.BoxGeometry(1.6, 1, 1.2), K.prim.mat('#6e5a52'), g, 0, .48, 0);
+      const roof = K.prim.add(new THREE.ConeGeometry(1.2, .8, 4), K.prim.mat('#e8eef5'), g, 0, 1.38, 0, 0, Math.PI / 4, 0); roof.scale.set(1.05, 1, .85);
+      K.prim.add(new THREE.BoxGeometry(.28, .26, .04), glows.material('#ffb46a', 'warm'), g, .4, .55, .61);
+      K.prim.add(new THREE.BoxGeometry(.28, .26, .04), glows.material('#ffb46a', 'warm'), g, -.35, .55, .61);
+      K.prim.add(new THREE.BoxGeometry(.2, .55, .2), K.prim.mat('#5a5060'), g, .4, 1.5, -.2);
+      const sp = V3(.4, 1.8, -.2); g.updateMatrixWorld(true); g.localToWorld(sp); group.worldToLocal(sp); smokeAt.push(sp);
+    });
+    const REL = V3(1.8, L[0].top(1.8, 3), 3); occ.add(REL.x, REL.z, 1.4);
+    K.prim.add(new THREE.CylinderGeometry(.55, .68, .14, 9), K.prim.mat('#8a8494'), group, REL.x, REL.y + .03, REL.z);
+    const pal = { trunk: col('#4a3c40'), foliage: [col('#2f5550'), col('#355e58'), col('#2a4a4e')], snow: col('#eef3fa') };
+    L.forEach(isl => { for (let t = 0, n = 0; t < 300 && n < Math.round(isl.R * 2.2); t++) { const [x, z] = isl.randomPoint(r); if (!occ.free(x, z, .7)) continue; occ.add(x, z, .55); K.plant(props, 'snowPine', x, isl.top(x, z), z, r.range(1.1, 2.1), r, pal); n++; } });
+    props.build(group);
+    const smoke = K.createParticles(U, { kind: 'smoke', count: 36, color: '#c9c3d4', size: 14, spawn: i => smokeAt[i % smokeAt.length].toArray() }); group.add(smoke.points);
+    const water = K.createWater(sky, U, Q, { y: -40, ice: true, waves: .6 }); scene.add(water.mesh);
+    // rising warm lights + slow big flakes (two swarms) + fine snow
+    const lights = K.createSwarm(U, { count: Math.round(380 * Q.density), motion: 'rise', body: 'orb', range: 90, haloSize: 9,
+      spawn: (i, r) => { const isl = r.pick(L), [x, z] = isl.randomPoint(r, .85); return { x, y: isl.top(x, z) + .4, z, speed: r.range(.3, .8), scale: r.range(.5, .9), color: r.pick(WARM).clone().multiplyScalar(r.range(.9, 1.1)) }; } });
+    const keyDir = V3(), keyCol = new THREE.Color(), amb = new THREE.Color();
+    const flakes = K.createSwarm(U, { count: Math.round(260 * Q.density), motion: 'fall', body: 'petal', halo: false, range: 70, fadeNear: [1.5, 5], light: { dir: keyDir, color: keyCol, ambient: amb },
+      spawn: (i, r) => ({ x: r.range(-45, 45), y: r.range(20, 45), z: r.range(-45, 45), speed: r.range(.6, 1.2), scale: r.range(.35, .7), color: col('#f2f6fb') }) });
+    const fine = K.createParticles(U, { kind: 'snow', count: Math.round(1400 * Q.density), color: '#eef3fa', size: 2.4, range: 60, spawn: (i, r) => [r.range(-60, 60), r.range(15, 45), r.range(-60, 60)] });
+    scene.add(lights.group, flakes.group, fine.points);
+    const ravens = K.createFlock(U, { kind: 'bird', count: Q.mobile ? 10 : 18, color: '#1e1a2a' }); scene.add(ravens.mesh);
+    flakes.envKey = 'flakes';
+    return { group, swarms: [lights, flakes], particles: [fine, smoke], flocks: [ravens], water, release: () => group.localToWorld(REL.clone()),
+      update(dt, env, t, kd) { group.position.y = Math.sin(t * .22) * .3; keyDir.copy(kd); keyCol.copy(env.keyColor).multiplyScalar(env.keyInt * .45); amb.copy(env.hemiSky).multiplyScalar(env.hemiInt * .55); smoke.uniforms.uAmount.value = 1; } };
+  },
+},
+};
+
+/* ============================================================================
+   GENERIC RUNTIME — identical for every world
+   ============================================================================ */
+const key = new URLSearchParams(location.search).get('world') || 'orbit';
+const W = WORLDS[key] || WORLDS.orbit;
+document.querySelectorAll('.worlds a').forEach(a => a.classList.toggle('on', a.href.includes('world=' + key)));
+document.title = W.title; document.querySelector('.brand').textContent = W.title;
+
+const Q = K.detectQuality();
+const U = K.createShared();
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('scene'), antialias: false, powerPreference: 'high-performance' });
+let PR = Q.dpr; renderer.setPixelRatio(PR); renderer.setSize(innerWidth, innerHeight); renderer.setClearColor(0x0b1029);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x000000, .004);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, .1, 3000);
+const sky = K.createSky(U, Q, W.sky); const dome = K.createSkyDome(sky); scene.add(dome.mesh);
+const env = K.createEnv(W.keys);
+const lights = K.createLights(scene);
+const wishLight = new THREE.PointLight('#ffb070', 0, 16, 1.4); scene.add(wishLight);   // created at boot, never added later
+const glows = K.createGlows();
+const world = W.build({ scene, U, Q, sky, glows, camera });
+const post = K.createPost(renderer, scene, camera, { pr: PR });
+const rig = K.createCameraRig(camera, W.camera);
+const pointer = K.createPointer();
+const stars = W.shooting ? K.createShootingStars(sky, W.shooting) : null;
+const ambience = K.createAmbience(K.AMBIENCE[W.ambience]);
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+
+// copy
+const chapters = [...document.querySelectorAll('.chapter')].map(el => ({ el, inner: el.querySelector('.inner') }));
+W.copy.forEach(([e, h, b], i) => { const el = chapters[i].el; el.querySelector('.eyebrow').textContent = e; el.querySelector('h1,h2').innerHTML = h; el.querySelector('.body').textContent = b; });
+const form = document.querySelector('form'), input = form.querySelector('input'), status = document.querySelector('.status'), caption = document.querySelector('.caption');
+input.placeholder = W.placeholder; form.querySelector('button').textContent = W.button;
+
+const state = { p: 0, intro: 0, introOn: false, ready: false };
+let keepsakes = [], latest = null;
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const text = input.value.trim().slice(0, 60); if (!text || rig.following) return;
+  world.group.updateMatrixWorld(true);
+  const k = K.createKeepsake(U, camera, { text, origin: world.release(), ...W.keepsake });
+  scene.add(k.mesh); keepsakes.push(k); latest = k;
+  rig.follow({ getPos: () => k.pos, age: () => k.age, onEnd: () => { status.textContent = 'It has found the others.'; form.classList.remove('is-hidden'); } });
+  caption.textContent = '“' + text + '”'; input.value = ''; form.classList.add('is-hidden'); status.textContent = ''; ambience.ritual();
+});
+
+function resize() {
+  rig.resize(innerWidth, innerHeight); renderer.setSize(innerWidth, innerHeight); post.setSize(innerWidth, innerHeight, PR);
+  U.uPR.value = PR * innerHeight / 900;
+}
+addEventListener('resize', resize); resize();
+
+const keyDir = V3(), MOON = sky.uniforms.uMoonDir.value;
+let last = performance.now(), t = 0, real = 0;
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  t += dt * (Q.reduced ? .35 : 1); real += dt; U.uTime.value = t;
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  state.p = K.damp(state.p, state.ready ? K.clamp(scrollY / max, 0, 1) : 0, Q.reduced ? 6 : 2.2, dt);
+  if (state.introOn) state.intro = Math.min(1, state.intro + dt / (Q.reduced ? .01 : 6.5));
+  pointer.update(dt);
+
+  env.compute(state.p);
+  K.syncUniforms(env, sky.uniforms, U, world.water?.uniforms);
+  scene.fog.color.copy(env.fogColor); scene.fog.density = env.fogDensity;
+  if (W.keyDir) keyDir.copy(W.keyDir(env));
+  else { keyDir.copy(env.sunDir); keyDir.y = Math.max(keyDir.y, .15); keyDir.normalize().lerp(MOON, K.clamp(env.moonAmt || 0, 0, 1)).normalize(); }
+  lights.apply(env, keyDir);
+  world.swarms.forEach(s => { s.uniforms.uIntensity.value = env[s.envKey || 'swarm']; s.uniforms.uPopulation.value = s.envKey ? 1 : env.population; s.uniforms.uMotion.value = Q.reduced ? .4 : 1; });
+  world.particles.forEach(p => { p.uniforms.uAmount.value = env.particles; });   // world.update may override
+  world.flocks.forEach(f => { f.uniforms.uVis.value = env.silhouettes; });
+  glows.update(kind => kind === 'lamp' ? 1.2 + env.glow * 2.5 : .55 + env.glow * 1.25);
+  renderer.toneMappingExposure = env.exposure; post.bloom.strength = env.bloom;
+  world.update?.(dt, env, t, keyDir);
+
+  keepsakes.forEach(k => k.update(dt * (Q.reduced ? .7 : 1))); keepsakes = keepsakes.filter(k => !k.done);
+  if (latest && !latest.done) { wishLight.position.copy(latest.pos); wishLight.intensity = 9 * latest.inflate * (1 - K.smooth(K.clamp((latest.age - 14) / 10, 0, 1))); } else wishLight.intensity = 0;
+
+  rig.update(dt, { p: state.p, intro: state.intro, mouse: pointer, reduced: Q.reduced, time: real });
+  dome.follow(camera);
+  ndc.set(pointer.x, pointer.y); raycaster.setFromCamera(ndc, camera);
+  world.swarms.forEach(s => s.setPointer(raycaster.ray, pointer.active(), dt));
+  stars?.update(dt, real, !Q.reduced && (env.stars || 0) > .6);
+
+  K.driveChapters(chapters, state.p, { gates: [K.smooth(K.clamp((state.intro - .45) / .45, 0, 1)), 1, 1, 1 - K.clamp(rig.followBlend * 1.5, 0, 1)] });
+  caption.style.opacity = latest && rig.following ? (K.smooth(K.clamp((latest.age - 1.2) / 1.5, 0, 1)) * (1 - K.smooth(K.clamp((latest.age - 10) / 2.5, 0, 1)))).toFixed(3) : 0;
+  document.querySelector('.clock').textContent = env.name;
+  post.render(dt, Q.reduced ? 0 : real);
+}
+
+(async () => {
+  history.scrollRestoration = 'manual'; scrollTo(0, 0);
+  env.compute(0); K.syncUniforms(env, sky.uniforms, U, world.water?.uniforms);
+  rig.update(0, { p: 0, intro: 0 }); renderer.compile(scene, camera); post.render(0, 0);
+  await Promise.race([document.fonts.ready, K.wait(2500)]);
+  requestAnimationFrame(tick);
+  await K.wait(400);
+  document.getElementById('loader').classList.add('is-done');
+  document.body.classList.remove('is-loading');
+  state.introOn = true; state.ready = true;
+})();
+window.__demo = { state, env, rig, camera, renderer, post, go(f) { const m = document.documentElement.scrollHeight - innerHeight; scrollTo(0, f * m); state.p = f; } };
+</script>
+</body>
+</html>

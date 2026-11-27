@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Kit self-test</title>
+<style>html,body{margin:0;background:#0b1029;color:#eee;font:12px monospace}#log{position:fixed;left:8px;top:8px;z-index:2;white-space:pre}</style></head>
+<body><canvas id="c" style="position:fixed;inset:0"></canvas><div id="log"></div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+// Exercises kit modules the demo worlds don't use: mesa & terrace profiles, float+lantern swarm,
+// firefly particles, water shallows, dapple light pattern, pine/crooked props. Reports shader errors.
+import * as THREE from 'three';
+import * as K from './ambient-kit.js';
+const { V3, col, makeRng } = K;
+const errs = []; const oe = console.error; console.error = (...a) => { errs.push(a.map(String).join(' ').slice(0, 400)); oe(...a); };
+const Q = K.detectQuality(), U = K.createShared();
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c') }); renderer.setSize(innerWidth, innerHeight);
+const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x8fb8c0, .004);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 3000); camera.position.set(0, 14, 40); camera.lookAt(0, 0, 0);
+const sky = K.createSky(U, Q, { sun: true, clouds: true, haze: true });
+const env = K.createEnv([
+  { name: 'a', skyTop: col('#3a7fa0'), skyMid: col('#9fc8c8'), skyHorizon: col('#f4d0a8'), fogColor: col('#d8c4b0'), fogDensity: .004, sunColor: col('#ffd8a8'), sunDir: V3(-.5, .2, -.8), sunAmt: 1, glowAmt: 1, surface: col('#1f5a70'), shallow: col('#3fa3a0'), poolAmt: .5, hemiSky: col('#f6e2c8'), hemiGround: col('#5a6a6a'), hemiInt: 1.1, keyColor: col('#ffe0b8'), keyInt: 2.2 },
+  { name: 'b', skyTop: col('#3a7fa0'), skyMid: col('#9fc8c8'), skyHorizon: col('#f4d0a8'), fogColor: col('#d8c4b0'), fogDensity: .004, sunColor: col('#ffd8a8'), sunDir: V3(-.5, .2, -.8), sunAmt: 1, glowAmt: 1, surface: col('#1f5a70'), shallow: col('#3fa3a0'), poolAmt: .5, hemiSky: col('#f6e2c8'), hemiGround: col('#5a6a6a'), hemiInt: 1.1, keyColor: col('#ffe0b8'), keyInt: 2.2 },
+]);
+const dome = K.createSkyDome(sky); scene.add(dome.mesh);
+const water = K.createWater(sky, U, Q, { y: -1, shallows: [[-12, 0, 6], [12, 0, 5]] }); scene.add(water.mesh);
+const lights = K.createLights(scene);
+const tm = K.addLightPattern(K.terrainMaterial(), U, Q, { type: 'dapple', scale: .4, amount: { value: .25 }, color: { value: col('#fff0d0') } });
+const MESA = { top: col('#c9a06a'), band1: col('#d98a5a'), band2: col('#b86a52'), band3: col('#e0b080'), band4: col('#8a5a5a') };
+const TER = { top: [col('#8fae6a'), col('#a8b870')], step: col('#b09a80'), edge: col('#7f9a5c'), lip: col('#8d6c58'), rockA: col('#8a7670'), rockB: col('#635868'), rockC: col('#433c55') };
+const mesa = K.placeLandmass(scene, K.ringStack(6, 3, K.PROFILES.mesa, MESA), tm, [-12, 6, 0]);
+const ter = K.placeLandmass(scene, K.ringStack(5, 4, K.PROFILES.terrace, TER), tm, [12, 6, 0]);
+const props = new K.Props(U), r = makeRng(1);
+for (let i = 0; i < 6; i++) { const [x, z] = ter.randomPoint(r); K.plant(props, i % 2 ? 'pine' : 'crooked', x, ter.top(x, z), z, 1.2, r, { trunk: col('#5d4542'), foliage: [col('#5f8a5e')] }); }
+props.build(scene);
+const boats = K.createSwarm(U, { count: 120, motion: 'float', body: 'lantern', center: [0, 0, 0], surfaceY: -.8, range: 60,
+  spawn: (i, r) => { const a = r() * 6.283, d = r.range(4, 14); return { x: Math.cos(a) * d, y: 0, z: Math.sin(a) * d, speed: r.range(.4, .9), scale: .8, color: col('#ffb56b') }; } });
+scene.add(boats.group);
+const ff = K.createParticles(U, { kind: 'firefly', count: 120, spawn: (i, r) => [r.range(-15, 15), r.range(2, 10), r.range(-6, 6)] }); scene.add(ff.points);
+const post = K.createPost(renderer, scene, camera, { pr: 1 });
+env.compute(0); K.syncUniforms(env, sky.uniforms, U, water.uniforms); lights.apply(env, V3(-.5, .6, -.8).normalize());
+scene.fog.color.copy(env.fogColor);
+let t = 0;
+function frame() { requestAnimationFrame(frame); t += .016; U.uTime.value = t; dome.follow(camera); post.render(.016, t); }
+renderer.compile(scene, camera); frame();
+setTimeout(() => { document.getElementById('log').textContent = errs.length ? 'ERRORS:\n' + errs.join('\n') : 'self-test OK: no shader/runtime errors'; window.__selftest = errs; }, 1500);
+</script></body></html>

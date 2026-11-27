@@ -1,0 +1,13 @@
+{
+  "type": "website",
+  "tags": [
+    "website",
+    "marketing",
+    "engineering"
+  ],
+  "example_prompts": [
+    "Make an interactive 3D landing page for my coffee roastery",
+    "Build an immersive scroll world about the deep sea, like an art piece",
+    "Create a 3D launch page for our winter festival with a \"get tickets\" button at the end"
+  ]
+}
